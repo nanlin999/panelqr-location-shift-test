@@ -1,0 +1,8 @@
+R: R version 4.5.3 (2026-03-11) | quantreg 6.1 | SparseM 1.84.2 
+BLAS: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
+CPU: Apple M1 Pro | RAM (GB): 16 
+
+n=5000 T=20 (median of 3): FE full 0.21, FE halves 0.20, FE-SPJ 0.41 | TS full 0.20, TS-SPJ 0.41 | ratio 1.01 | range FE-SPJ 0.34-0.56
+n=100000 T=10 (median of 3): FE full 15.34, FE halves 28.34, FE-SPJ 43.67 | TS full 2.84, TS-SPJ 6.20 | ratio 0.14 | range FE-SPJ 43.06-44.47
+n=100000 T=20 (median of 3): FE full 16.52, FE halves 29.50, FE-SPJ 46.02 | TS full 6.02, TS-SPJ 11.86 | ratio 0.26 | range FE-SPJ 45.61-46.66
+n=200000 T=20 (median of 3): FE full 61.36, FE halves 113.81, FE-SPJ 175.16 | TS full 10.12, TS-SPJ 22.74 | ratio 0.13 | range FE-SPJ 174.66-176.69

@@ -38,8 +38,10 @@ where `kappa = 0` gives the null hypothesis (location-shift individual effects) 
 |---|---|---|
 | `run_grid.sh` | `grid_results.txt` | Size and power at τ = 0.75 with normal errors (main size table); Wald statistics (Supplementary Material, Section S3) |
 | `run_Gcheck.sh` | `Gcheck_results.txt` | Sensitivity to the number of groups G |
-| `run_extended.sh` | `extended_results.csv`, `cost_timing_results.txt` | Size and power across quantile levels τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9} and error distributions; computing time |
+| `run_extended.sh` | `extended_results.csv`, `extended_log.txt` | Size and power across quantile levels τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9} and error distributions |
+| `run_followup.sh` | `cost_timing_results.txt`, `extended_results.csv` | Computing time with no other jobs running; tails (τ = 0.1, 0.9) at n = 20,000 and T = 40 |
 | `cost_timing.R` | `cost_timing_results.txt` | Computing time of the components of the test |
+| `make_table_tau.R` | LaTeX table body | Table of rejection frequencies by quantile level and error distribution, from `extended_results.csv` |
 | `diag_variance.R` | appended to `grid_results.txt` | Variance diagnostics for the Wald statistics (Supplementary Material) |
 
 ### Computing environment and timing
