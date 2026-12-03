@@ -1,6 +1,6 @@
-# Testing location-shift individual effects in panel quantile regression with big and distributed data
+# Testing for location-shift individual effects in panel quantile regression: A scalable approach
 
-Code for the simulations and the empirical application of the paper *A test for location-shift individual effects in panel quantile regression with big and distributed data*.
+Code for the simulations and the empirical application of the paper *Testing for location-shift individual effects in panel quantile regression: A scalable approach*.
 
 The test compares two estimators of the slope coefficients in the panel quantile regression model
 Q(τ | x, αᵢ) = αᵢ(τ) + x′β(τ): the fixed-effects quantile regression (FE-QR) estimator and the two-step estimator of Canay (2011).
