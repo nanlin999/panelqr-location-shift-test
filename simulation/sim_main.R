@@ -1,4 +1,4 @@
-# Simulations for "A test for location-shift individual effects in panel quantile regression" (Section 5).
+# Simulations for "A test for location-shift individual effects in panel quantile regression with big and distributed data" (Section 5).
 # Estimators: FE-QR (sparse interior point, quantreg::rq.fit.sfn) and unsmoothed two-step (within OLS + rq "fn").
 # Jackknife: FE-QR with a split aligned to tau*T where one exists (Remark 1); two-step with equal halves.
 # Tests: group-based t test over M groups (machines); Wald statistics of the Supplementary Material (pooled = 1 adds the pooled one).
