@@ -1,0 +1,7 @@
+data/
+*.csv.gz
+*.zip
+*.xlsx
+.Rhistory
+.DS_Store
+__pycache__/
