@@ -75,18 +75,15 @@ Rscript application/describe_panel.R data/derived/lcl_panel_2013.csv.gz
 Rscript application/app_test.R data/derived/lcl_panel_2013.csv.gz log 20 0.25,0.5,0.75
 Rscript application/app_test.R data/derived/lcl_panel_2013.csv.gz level 20 0.25,0.5,0.75
 Rscript application/app_test.R data/derived/lcl_panel_2013.csv.gz log 40 0.25,0.5,0.75
-Rscript application/app_size.R data/derived/lcl_panel_2013.csv.gz 100 20 0.5,0.75 1 application/size_dep.csv
-Rscript application/size_summary.R application/size_dep.csv
 ```
 
 | Script | Purpose |
 |---|---|
 | `aggregate_lcl.py` | Aggregates the half-hourly readings to daily consumption per household, reading the zip archive member by member |
 | `prep_lcl_panel.py` | Builds the balanced household-day panel for 48 full weeks of 2013 (n = 4,062, T = 336) with heating degree days, weekend and holiday indicators and the time-of-use price signals |
-| `describe_panel.R` | Descriptive statistics in Section 6 (serial correlation, common day effects, heterogeneity of heating responses) |
+| `describe_panel.R` | Descriptive statistics in Section 6 (heterogeneity of heating responses, seasonality of the price signals) |
 | `app_funcs.R` | Estimators, split-panel jackknife and the group-based test |
-| `app_test.R` | The test on the London panel; output in `app_results.txt` |
-| `app_size.R`, `size_summary.R` | Calibrated size check: the test on simulated outcomes that satisfy the null with the observed regressors; output in `size_dep.csv` |
+| `app_test.R` | The test on the London panel; output in `app_results.txt`. The elapsed times printed there are cumulative over the quantile levels of a run; the time reported in Section 6 is that of the log-outcome run with G = 20, made with no other jobs on the machine. |
 
 ## License
 

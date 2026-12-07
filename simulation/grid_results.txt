@@ -17,4 +17,5 @@ n=100000 T=10 kappa=0.00 tau=0.75 R=100 M=20 split_FE=5 | one-round Wald rej 0.1
 n=100000 T=20 kappa=0.00 tau=0.75 R=100 M=20 split_FE=8 | one-round Wald rej 0.170, sd_hat/sd_emp 0.66 | t-test rej 0.080 | machine-avg bias FE-SPJ +0.0002 TS-SPJ -0.0003 | 545s 
 n=100000 T=24 kappa=0.00 tau=0.75 R=100 M=20 split_FE=12 | one-round Wald rej 0.240, sd_hat/sd_emp 0.68 | t-test rej 0.050 | machine-avg bias FE-SPJ +0.0002 TS-SPJ +0.0001 | 697s 
 n=2000 T=10 R=200 | IF var: FE 21.97 TS 17.80 diff 8.13 (cov 15.82) | empirical var: FE-SPJ 26.50 TS-SPJ 22.10 diff-SPJ 17.72 | FE-raw 17.05 TS-raw 15.84 diff-raw 6.53 | corr(FE,TS) SPJ 0.638 raw 0.802 | h 1.04
+n=2000 T=20 R=200 | IF var: FE 21.80 TS 17.60 diff 7.50 (cov 15.95) | empirical var: FE-SPJ 29.61 TS-SPJ 21.69 diff-SPJ 17.55 | FE-raw 17.80 TS-raw 16.22 diff-raw 6.40 | corr(FE,TS) SPJ 0.666 raw 0.813 | h 0.96
 n=2000 T=40 R=200 | IF var: FE 21.02 TS 17.14 diff 6.69 (cov 15.74) | empirical var: FE-SPJ 26.25 TS-SPJ 16.17 diff-SPJ 14.95 | FE-raw 19.65 TS-raw 14.99 diff-raw 7.29 | corr(FE,TS) SPJ 0.667 raw 0.797 | h 0.89

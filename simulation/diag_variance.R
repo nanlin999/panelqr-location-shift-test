@@ -1,6 +1,5 @@
 # Diagnose the Wald variance: compare influence-function (IF) variances with empirical variances for
 # FE and TS separately, with and without the jackknife.
-a <- c("2000","20","0","2","20","1")
 L <- readLines("sim_main.R"); L[grep("^args <- commandArgs", L)] <- "args <- commandArgs(TRUE)"
 eval(parse(text = L[1:(grep("^RNGkind", L) - 1)]))
 diag1 <- function(r) {

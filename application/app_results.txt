@@ -1,5 +1,5 @@
 
-log outcome, tau = 0.25, G = 20 (n = 4062, T = 336), 68s elapsed
+log outcome, tau = 0.25, G = 20 (n = 4062, T = 336), 59s elapsed
           FE_SPJ  TS_SPJ       D   se_D       t    p_t
 hdd       0.0176  0.0214  0.0038 0.0002 16.3318 0.0000
 weekend   0.0159  0.0168  0.0009 0.0010  0.8942 0.3824
@@ -8,7 +8,7 @@ tou_high -0.0836 -0.0861 -0.0025 0.0112 -0.2222 0.8265
 tou_low   0.0428  0.0588  0.0160 0.0059  2.7187 0.0136
 Hotelling: F = 62.796 on (5, 15) df, p = 0.0000
 
-log outcome, tau = 0.50, G = 20 (n = 4062, T = 336), 151s elapsed
+log outcome, tau = 0.50, G = 20 (n = 4062, T = 336), 115s elapsed
           FE_SPJ  TS_SPJ       D   se_D       t    p_t
 hdd       0.0198  0.0206  0.0008 0.0001 10.6125 0.0000
 weekend   0.0431  0.0441  0.0011 0.0005  2.1496 0.0447
@@ -17,7 +17,7 @@ tou_high -0.0925 -0.0880  0.0045 0.0039  1.1413 0.2679
 tou_low   0.0628  0.0753  0.0125 0.0033  3.8323 0.0011
 Hotelling: F = 21.813 on (5, 15) df, p = 0.0000
 
-log outcome, tau = 0.75, G = 20 (n = 4062, T = 336), 907s elapsed
+log outcome, tau = 0.75, G = 20 (n = 4062, T = 336), 173s elapsed
           FE_SPJ  TS_SPJ       D   se_D       t    p_t
 hdd       0.0218  0.0251  0.0034 0.0001 25.0842 0.0000
 weekend   0.0621  0.0648  0.0026 0.0009  2.8429 0.0104
