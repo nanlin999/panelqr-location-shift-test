@@ -5,3 +5,7 @@ data/
 .Rhistory
 .DS_Store
 __pycache__/
+simulation/cells/
+simulation/logs/
+simulation/*_local.csv
+simulation/*_local.txt

@@ -94,7 +94,10 @@ one_rep <- function(r) {
 
 RNGkind("L'Ecuyer-CMRG"); set.seed(1000 * n + 10 * T + round(100 * kappa) + (err != "normal") * (1e7 * match(err, c("normal", "t3", "chisq3")) + round(1e5 * tau)))
 t0 <- proc.time()[["elapsed"]]
-res <- do.call(rbind, mclapply(seq_len(R), one_rep, mc.cores = max(1, detectCores() - 1)))
+# Worker processes: 7 for all results in the paper (detectCores() - 1 on the 8-core Mac; --cpus-per-task=7 on Slurm).
+# With the L'Ecuyer-CMRG generator each worker has its own stream, so results depend on the number of workers.
+ncores <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", max(1, detectCores() - 1)))
+res <- do.call(rbind, mclapply(seq_len(R), one_rep, mc.cores = ncores))
 NT <- n * T; crit <- qchisq(0.95, 1); tcrit <- qt(0.975, M - 1)
 line <- sprintf("err=%s n=%d T=%d kappa=%.2f tau=%.2f R=%d M=%d split_FE=%d", err, n, T, kappa, tau, R, M, split_T1(T, TRUE))
 if (do_pooled) {

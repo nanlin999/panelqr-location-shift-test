@@ -1,4 +1,4 @@
-# Computing time of the components of the test (Table 3 of the manuscript).
+# Computing time of the components of the test (Table 4 of the manuscript).
 # Single R process, sequential: no mclapply, R's reference (single-threaded) BLAS.
 # Time = elapsed wall-clock seconds (proc.time), median over `reps` repetitions on independent draws,
 # run with no other jobs on the machine. Model (5.1) with kappa = 0, tau = 0.75, normal errors.

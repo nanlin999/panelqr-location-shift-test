@@ -17,7 +17,7 @@ application/   London smart-meter application (Section 6)
 
 ## Requirements
 
-- R (version 4.5.3 was used) with the packages `quantreg` (6.1), `SparseM` (1.84-2) and `parallel`.
+- R with the packages `quantreg` (6.1), `SparseM` (1.84-2) and `parallel`. Versions 4.5.3 (Mac) and 4.5.2 (Linux cluster) were used.
 - Python 3 (version 3.9.6 was used) with `pandas` (2.3.3), `numpy` (2.0.2) and `openpyxl` (3.1.5), for the data processing in the application.
 
 ## Simulation
@@ -25,31 +25,61 @@ application/   London smart-meter application (Section 6)
 All commands are run from `simulation/`.
 
 ```
-Rscript sim_main.R <n> <T> <kappa> <R> <M> <pooled:0/1> [tau] [err] [csv]
+Rscript sim_main.R <n> <T> <kappa> <R> <G> <pooled:0/1> [tau] [err] [csv]
 ```
 
 simulates `R` replications of the model
 
 y_it = αᵢ + x_it + (1 + γ x_it + κ αᵢ) u_it,   αᵢ ~ χ²₁,   x_it = (αᵢ + e_it)/2,   e_it ~ χ²₁,   γ = 0.5,
 
-where `kappa = 0` gives the null hypothesis (location-shift individual effects) and `kappa > 0` an alternative. `err` is the distribution of u_it: `normal`, `t3` (Student t with 3 degrees of freedom) or `chisq3` (χ²₃ standardized to mean 0 and variance 1); the default is `normal`. `tau` is the quantile level (default 0.75) and `M` the number of groups G (machines). With `pooled = 1` the script also computes the Wald statistics of the Supplementary Material, which require the full-panel estimates. A summary line is printed for each run, and with `csv` a row is appended to that file. Each run sets its own seed, so every cell is reproducible on its own.
+where `kappa = 0` gives the null hypothesis (location-shift individual effects) and `kappa > 0` an alternative. `err` is the distribution of u_it: `normal`, `t3` (Student t with 3 degrees of freedom) or `chisq3` (χ²₃ standardized to mean 0 and variance 1); the default is `normal`. `tau` is the quantile level (default 0.75) and `G` the number of groups (machines). With `pooled = 1` the script also computes the Wald statistics of the Supplementary Material, which require the full-panel estimates. A summary line is printed for each run, and with `csv` a row is appended to that file. Each run sets its own seed, so every cell is reproducible on its own.
 
-| Script | Output | Reproduces |
-|---|---|---|
-| `run_grid.sh` | `grid_results.txt` | Size and power at τ = 0.75 with normal errors (main size table); Wald statistics (Supplementary Material, Section S3) |
-| `run_Gcheck.sh` | `Gcheck_results.txt` | Sensitivity to the number of groups G |
-| `run_extended.sh` | `extended_results.csv`, `extended_log.txt` | Size and power across quantile levels τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9} and error distributions |
-| `run_followup.sh` | `cost_timing_results.txt`, `extended_results.csv` | Computing time with no other jobs running; tails (τ = 0.1, 0.9) at n = 20,000 and T = 40 |
-| `cost_timing.R` | `cost_timing_results.txt` | Computing time of the components of the test |
-| `make_table_tau.R` | LaTeX table body | Table of rejection frequencies by quantile level and error distribution, from `extended_results.csv` |
-| `diag_variance.R` | appended to `grid_results.txt` | Variance diagnostics for the Wald statistics (Supplementary Material) |
+The replications are distributed over worker processes with `parallel::mclapply` and the L'Ecuyer-CMRG generator, which gives each worker its own random-number stream, so the results depend on the number of workers. All results in the paper use 7 workers. `sim_main.R` takes the number of workers from the environment variable `SLURM_CPUS_PER_TASK` and otherwise uses `detectCores() - 1`; `run_local.sh` and `run_cell.slurm` set it to 7.
+
+### Design and results
+
+`tasks.txt` lists the 294 simulation cells, one per line (`n T kappa R tau err G pooled`), all with R = 500 replications:
+
+- n ∈ {2,000, 20,000, 100,000}, T ∈ {10, 20, 40}, τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9}, three error distributions, κ ∈ {0, 0.25}, G = 20 (270 cells);
+- G ∈ {10, 40} for normal errors, τ = 0.75 and n ≤ 20,000 (24 cells);
+- the Wald statistics with the full-panel estimates (`pooled = 1`) for normal errors, τ = 0.75 and n ≤ 20,000.
+
+| File | Contents |
+|---|---|
+| `sim_results.csv` | One row per cell: rejection frequencies of the group-based test (`rej_t`) and of the one-round Wald statistic, average bias of the SPJ-corrected estimators, elapsed time of the cell in seconds (`secs`) and the machine |
+| `sim_log.txt` | The summary line printed by `sim_main.R` for each cell, including the pooled Wald statistics and the bias and standard deviations of Supplementary Tables S1 and S2 |
+| `diag_variance_results.txt` | Variance diagnostics for the Wald statistics (Supplementary Table S3) |
+| `cost_timing_results.txt` | Computing time of the components of the test (Table 4) |
+
+To run all cells on a Slurm cluster (add `--account` and `--partition` for your cluster to `run_cell.slurm`):
+
+```
+bash submit.sh          # one array task per line of tasks.txt; output in cells/ and logs/
+```
+
+To run cells one after another on one machine (lines `first` to `last` of `tasks.txt`):
+
+```
+bash run_local.sh [first] [last]     # appends to sim_results_local.csv and sim_log_local.txt
+```
+
+The remaining outputs:
+
+```
+Rscript make_tables.R sim_results.csv                          # LaTeX bodies of Tables 1-3
+Rscript diag_variance.R 2000 10 0 500 20 1 >  diag_variance_results.txt
+Rscript diag_variance.R 2000 20 0 500 20 1 >> diag_variance_results.txt
+Rscript diag_variance.R 2000 40 0 500 20 1 >> diag_variance_results.txt
+Rscript cost_timing.R 3 > cost_timing_results.txt
+```
+
+`make_tables.R` stops if a cell is missing or has a number of replications other than 500.
 
 ### Computing environment and timing
 
-All results were computed on a MacBook Pro (Apple M1 Pro, 8 cores: 6 performance and 2 efficiency, 16 GB memory) under macOS 14.4.1 with R's reference (single-threaded) BLAS.
-
-- `sim_main.R` distributes the replications over `detectCores() - 1` worker processes with `parallel::mclapply`. The run times it prints are elapsed (wall-clock) times of the whole run and are not used in the paper.
-- `cost_timing.R` measures each component in a single R process without any parallel computation, as elapsed (wall-clock) time from `proc.time()`, and reports the median of three repetitions on independent draws. It was run with no other jobs on the machine. In the distributed setting the machines compute their parts at the same time, so the elapsed time of the test is that of the machine with the most individuals; the row with n = 5,000 corresponds to one of 20 machines that share n = 100,000 individuals.
+- The cells with n = 2,000 were run on a MacBook Pro (Apple M1 Pro, 8 cores, 16 GB memory, macOS, R's reference BLAS). All other cells were run on a Linux cluster (Intel Xeon Gold 6242, 6338 or 6342 nodes, 7 cores per cell, R 4.5.2 with Intel MKL, one BLAS thread); the column `machine` of `sim_results.csv` records the processor of each cell. With 7 workers, a cell gives the same results on both machines.
+- The column `secs` is the elapsed (wall-clock) time of the whole cell, which depends on the machine and its load; these times are a record of the computational cost of the study and are not used in the paper. The longest cell (n = 100,000, T = 40) took about 3 hours.
+- `cost_timing.R` measures each component in a single R process without any parallel computation, as elapsed (wall-clock) time from `proc.time()`, and reports the median of three repetitions on independent draws. It was run on the MacBook Pro with no other jobs on the machine. In the distributed setting the machines compute their parts at the same time, so the elapsed time of the test is that of the machine with the most individuals; the row with n = 5,000 corresponds to one of 20 machines that share n = 100,000 individuals.
 
 ## Application
 
