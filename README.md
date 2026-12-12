@@ -42,7 +42,7 @@ The replications are distributed over worker processes with `parallel::mclapply`
 
 - n ∈ {2,000, 20,000, 100,000}, T ∈ {10, 20, 40}, τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9}, three error distributions, κ ∈ {0, 0.25}, G = 20 (270 cells);
 - G ∈ {10, 40} for normal errors, τ = 0.75 and n ≤ 20,000 (24 cells);
-- the Wald statistics with the full-panel estimates (`pooled = 1`) for normal errors, τ = 0.75 and n ≤ 20,000.
+- the Wald statistics with the full-panel estimates (`pooled = 1`) for normal errors, τ = 0.75 and G = 20 (18 cells).
 
 | File | Contents |
 |---|---|
@@ -78,7 +78,7 @@ Rscript cost_timing.R 3 > cost_timing_results.txt
 ### Computing environment and timing
 
 - The cells with n = 2,000 were run on a MacBook Pro (Apple M1 Pro, 8 cores, 16 GB memory, macOS, R's reference BLAS). All other cells were run on a Linux cluster (Intel Xeon Gold 6242, 6338 or 6342 nodes, 7 cores per cell, R 4.5.2 with Intel MKL, one BLAS thread); the column `machine` of `sim_results.csv` records the processor of each cell. With 7 workers, a cell gives the same results on both machines.
-- The column `secs` is the elapsed (wall-clock) time of the whole cell, which depends on the machine and its load; these times are a record of the computational cost of the study and are not used in the paper. The longest cell (n = 100,000, T = 40) took about 3 hours.
+- The column `secs` is the elapsed (wall-clock) time of the whole cell, which depends on the machine and its load; these times are a record of the computational cost of the study and are not used in the paper. The longest cell (n = 100,000, T = 40, with the pooled Wald statistics) took about 6 hours and 30 GB of memory.
 - `cost_timing.R` measures each component in a single R process without any parallel computation, as elapsed (wall-clock) time from `proc.time()`, and reports the median of three repetitions on independent draws. It was run on the MacBook Pro with no other jobs on the machine. In the distributed setting the machines compute their parts at the same time, so the elapsed time of the test is that of the machine with the most individuals; the row with n = 5,000 corresponds to one of 20 machines that share n = 100,000 individuals.
 
 ## Application
