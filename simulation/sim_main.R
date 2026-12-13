@@ -92,12 +92,24 @@ one_rep <- function(r) {
     fe_spj_m = mean(cm["fe_spj", ]) - beta_true, ts_spj_m = mean(cm["ts_spj", ]) - beta_true)
 }
 
+# Replications r, r + 7, r + 14, ... are computed, in this order, from the r-th of 7 consecutive L'Ecuyer-CMRG
+# random-number streams following the seed. The results therefore do not depend on the number of cores used;
+# the streams are computed in parallel where the operating system allows it.
+run_reps <- function(R, f, streams = 7) {
+  s <- get(".Random.seed", envir = .GlobalEnv); seeds <- vector("list", streams)
+  for (j in seq_len(streams)) { s <- nextRNGStream(s); seeds[[j]] <- s }
+  idx <- lapply(seq_len(streams), function(j) if (j <= R) seq(j, R, by = streams) else integer(0))
+  chain <- function(j) { assign(".Random.seed", seeds[[j]], envir = .GlobalEnv); lapply(idx[[j]], f) }
+  cores <- if (.Platform$OS.type == "windows") 1L else min(streams, detectCores())
+  out <- mclapply(seq_len(streams), chain, mc.cores = cores, mc.set.seed = FALSE)
+  res <- vector("list", R)
+  for (j in seq_len(streams)) res[idx[[j]]] <- out[[j]]
+  do.call(rbind, res)
+}
+
 RNGkind("L'Ecuyer-CMRG"); set.seed(1000 * n + 10 * T + round(100 * kappa) + (err != "normal") * (1e7 * match(err, c("normal", "t3", "chisq3")) + round(1e5 * tau)))
 t0 <- proc.time()[["elapsed"]]
-# Worker processes: 7 for all results in the paper (detectCores() - 1 on the 8-core Mac; --cpus-per-task=7 on Slurm).
-# With the L'Ecuyer-CMRG generator each worker has its own stream, so results depend on the number of workers.
-ncores <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", max(1, detectCores() - 1)))
-res <- do.call(rbind, mclapply(seq_len(R), one_rep, mc.cores = ncores))
+res <- run_reps(R, one_rep)
 NT <- n * T; crit <- qchisq(0.95, 1); tcrit <- qt(0.975, M - 1)
 line <- sprintf("err=%s n=%d T=%d kappa=%.2f tau=%.2f R=%d M=%d split_FE=%d", err, n, T, kappa, tau, R, M, split_T1(T, TRUE))
 if (do_pooled) {
@@ -115,6 +127,14 @@ if (!is.na(csv)) {
   row <- data.frame(err = err, n = n, T = T, kappa = kappa, tau = tau, R = R, G = M, split_FE = split_T1(T, TRUE),
                     rej_t = mean(abs(res[, "t"]) > tcrit), rej_wald_oneround = mean(res[, "W_oneround"] > crit),
                     bias_fe_spj = mean(res[, "fe_spj_m"]), bias_ts_spj = mean(res[, "ts_spj_m"]),
+                    # with pooled = 1: Supplementary Tables S1 and S2 (full-panel estimates); NA otherwise
+                    rej_wald_pooled = if (do_pooled) mean(res[, "W_pooled"] > crit) else NA,
+                    pooled_bias_fe = if (do_pooled) mean(res[, "fe_raw"]) else NA,
+                    pooled_bias_fe_spj = if (do_pooled) mean(res[, "fe_spj"]) else NA,
+                    pooled_bias_ts = if (do_pooled) mean(res[, "ts_raw"]) else NA,
+                    pooled_bias_ts_spj = if (do_pooled) mean(res[, "ts_spj"]) else NA,
+                    pooled_sd_fe_spj = if (do_pooled) sd(res[, "fe_spj"]) else NA,
+                    pooled_sd_ts_spj = if (do_pooled) sd(res[, "ts_spj"]) else NA,
                     secs = round(proc.time()[["elapsed"]] - t0))
   write.table(row, csv, sep = ",", row.names = FALSE, col.names = !file.exists(csv), append = file.exists(csv))
 }

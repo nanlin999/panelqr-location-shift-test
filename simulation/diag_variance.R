@@ -1,5 +1,6 @@
 # Diagnose the Wald variance: compare influence-function (IF) variances with empirical variances for
 # FE and TS separately, with and without the jackknife.
+# Usage (from simulation/): Rscript diag_variance.R <n> <T> <kappa> <R> <G> 1  (Supplementary Table S3: n = 2000, T = 10, 20, 40, kappa = 0, R = 500, G = 20)
 L <- readLines("sim_main.R"); L[grep("^args <- commandArgs", L)] <- "args <- commandArgs(TRUE)"
 eval(parse(text = L[1:(grep("^RNGkind", L) - 1)]))
 diag1 <- function(r) {
@@ -18,7 +19,7 @@ diag1 <- function(r) {
     vF = sum(sF^2) / NT, vT = sum(sT^2) / NT, vD = sum((sT - sF)^2) / NT, cFT = sum(sT * sF) / NT, hf = hf)
 }
 RNGkind("L'Ecuyer-CMRG"); set.seed(5)
-res <- do.call(rbind, mclapply(seq_len(R), diag1, mc.cores = 7)); NT <- n * T
+res <- run_reps(R, diag1); NT <- n * T
 e <- function(v) var(sqrt(NT) * v)
 cat(sprintf("n=%d T=%d R=%d | IF var: FE %.2f TS %.2f diff %.2f (cov %.2f) | empirical var: FE-SPJ %.2f TS-SPJ %.2f diff-SPJ %.2f | FE-raw %.2f TS-raw %.2f diff-raw %.2f | corr(FE,TS) SPJ %.3f raw %.3f | h %.2f\n",
   n, T, R, mean(res[, "vF"]), mean(res[, "vT"]), mean(res[, "vD"]), mean(res[, "cFT"]),

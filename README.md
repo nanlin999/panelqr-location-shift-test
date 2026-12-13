@@ -17,69 +17,55 @@ application/   London smart-meter application (Section 6)
 
 ## Requirements
 
-- R with the packages `quantreg` (6.1), `SparseM` (1.84-2) and `parallel`. Versions 4.5.3 (Mac) and 4.5.2 (Linux cluster) were used.
+- R with the packages `quantreg` (6.1), `SparseM` (1.84-2) and `parallel`. Version 4.5 was used.
 - Python 3 (version 3.9.6 was used) with `pandas` (2.3.3), `numpy` (2.0.2) and `openpyxl` (3.1.5), for the data processing in the application.
 
 ## Simulation
 
-All commands are run from `simulation/`.
+All commands are run from `simulation/`. The scripts run on macOS and Linux; on Windows, use the Windows Subsystem for Linux (with native Windows R, `sim_main.R` runs on a single core).
+
+### One scenario
 
 ```
-Rscript sim_main.R <n> <T> <kappa> <R> <G> <pooled:0/1> [tau] [err] [csv]
+Rscript sim_main.R <n> <T> <kappa> <R> <G> <pooled:0/1> [tau] [err] [out.csv]
 ```
 
 simulates `R` replications of the model
 
 y_it = αᵢ + x_it + (1 + γ x_it + κ αᵢ) u_it,   αᵢ ~ χ²₁,   x_it = (αᵢ + e_it)/2,   e_it ~ χ²₁,   γ = 0.5,
 
-where `kappa = 0` gives the null hypothesis (location-shift individual effects) and `kappa > 0` an alternative. `err` is the distribution of u_it: `normal`, `t3` (Student t with 3 degrees of freedom) or `chisq3` (χ²₃ standardized to mean 0 and variance 1); the default is `normal`. `tau` is the quantile level (default 0.75) and `G` the number of groups (machines). With `pooled = 1` the script also computes the Wald statistics of the Supplementary Material, which require the full-panel estimates. A summary line is printed for each run, and with `csv` a row is appended to that file. Each run sets its own seed, so every cell is reproducible on its own.
-
-The replications are distributed over worker processes with `parallel::mclapply` and the L'Ecuyer-CMRG generator, which gives each worker its own random-number stream, so the results depend on the number of workers. All results in the paper use 7 workers. `sim_main.R` takes the number of workers from the environment variable `SLURM_CPUS_PER_TASK` and otherwise uses `detectCores() - 1`; `run_local.sh` and `run_cell.slurm` set it to 7.
-
-### Design and results
-
-`tasks.txt` lists the 294 simulation cells, one per line (`n T kappa R tau err G pooled`), all with R = 500 replications:
-
-- n ∈ {2,000, 20,000, 100,000}, T ∈ {10, 20, 40}, τ ∈ {0.1, 0.25, 0.5, 0.75, 0.9}, three error distributions, κ ∈ {0, 0.25}, G = 20 (270 cells);
-- G ∈ {10, 40} for normal errors, τ = 0.75 and n ≤ 20,000 (24 cells);
-- the Wald statistics with the full-panel estimates (`pooled = 1`) for normal errors, τ = 0.75 and G = 20 (18 cells).
-
-| File | Contents |
-|---|---|
-| `sim_results.csv` | One row per cell: rejection frequencies of the group-based test (`rej_t`) and of the one-round Wald statistic, average bias of the SPJ-corrected estimators, elapsed time of the cell in seconds (`secs`) and the machine |
-| `sim_log.txt` | The summary line printed by `sim_main.R` for each cell, including the pooled Wald statistics and the bias and standard deviations of Supplementary Tables S1 and S2 |
-| `diag_variance_results.txt` | Variance diagnostics for the Wald statistics (Supplementary Table S3) |
-| `cost_timing_results.txt` | Computing time of the components of the test (Table 4) |
-
-To run all cells on a Slurm cluster (add `--account` and `--partition` for your cluster to `run_cell.slurm`):
+where `kappa = 0` gives the null hypothesis (location-shift individual effects) and `kappa > 0` an alternative. `err` is the distribution of u_it: `normal`, `t3` (Student t with 3 degrees of freedom) or `chisq3` (χ²₃ standardized to mean 0 and variance 1); the default is `normal`. `tau` is the quantile level (default 0.75) and `G` the number of groups. With `pooled = 1` the script also computes the Wald statistics with the full-panel estimates of the Supplementary Material. The script prints a summary line and, if `out.csv` is given, appends one row to it. For example,
 
 ```
-bash submit.sh          # one array task per line of tasks.txt; output in cells/ and logs/
+Rscript sim_main.R 2000 20 0 500 20 0 0.9 t3
 ```
 
-To run cells one after another on one machine (lines `first` to `last` of `tasks.txt`):
+gives the entry of Table 1 for t₃ errors, n = 2,000, T = 20 and τ = 0.9. Each scenario sets its own seed, so every entry of the tables can be reproduced on its own. The replications are spread over the available cores, and the results do not depend on the number of cores.
+
+### All scenarios of a table
 
 ```
-bash run_local.sh [first] [last]     # appends to sim_results_local.csv and sim_log_local.txt
+bash run_scenarios.sh table1     # Table 1 (size): 135 scenarios
+bash run_scenarios.sh table2     # Table 2 (power): 135 scenarios
+bash run_scenarios.sh table3     # Table 3 (number of groups G = 10, 40): 24 scenarios
+bash run_scenarios.sh tableS1    # Supplementary Tables S1 and S2: 18 scenarios
+Rscript make_tables.R            # prints the tables from the results files written above
 ```
 
-The remaining outputs:
+`run_scenarios.sh` runs the scenarios one after another and writes `results_<table>.csv`. The panel sizes can be restricted with the variables `N` and `T`, for example `N=2000 bash run_scenarios.sh table1` for the 45 scenarios with n = 2,000. `make_tables.R` shows scenarios that have not been run as ".".
+
+The remaining two tables:
 
 ```
-Rscript make_tables.R sim_results.csv                          # LaTeX bodies of Tables 1-3
-Rscript diag_variance.R 2000 10 0 500 20 1 >  diag_variance_results.txt
-Rscript diag_variance.R 2000 20 0 500 20 1 >> diag_variance_results.txt
-Rscript diag_variance.R 2000 40 0 500 20 1 >> diag_variance_results.txt
-Rscript cost_timing.R 3 > cost_timing_results.txt
+Rscript diag_variance.R 2000 10 0 500 20 1     # Supplementary Table S3; repeat with T = 20 and 40
+Rscript cost_timing.R 3                        # Table 4 (computing time; see below)
 ```
 
-`make_tables.R` stops if a cell is missing or has a number of replications other than 500.
+### Computing time and memory
 
-### Computing environment and timing
+With 7 cores (Intel Xeon or Apple M1), one scenario with 500 replications takes about 0.5–2 minutes for n = 2,000, 5–30 minutes for n = 20,000, and 0.5–6 hours for n = 100,000; the scenarios with n = 2,000 take about 1.5 hours in all, and those with n = 20,000 about 17 hours. The scenarios with n = 100,000 need about 30 GB of memory and are best run on a large machine or spread over several machines with the `N` and `T` variables.
 
-- The cells with n = 2,000 were run on a MacBook Pro (Apple M1 Pro, 8 cores, 16 GB memory, macOS, R's reference BLAS). All other cells were run on a Linux cluster (Intel Xeon Gold 6242, 6338 or 6342 nodes, 7 cores per cell, R 4.5.2 with Intel MKL, one BLAS thread); the column `machine` of `sim_results.csv` records the processor of each cell. With 7 workers, a cell gives the same results on both machines.
-- The column `secs` is the elapsed (wall-clock) time of the whole cell, which depends on the machine and its load; these times are a record of the computational cost of the study and are not used in the paper. The longest cell (n = 100,000, T = 40, with the pooled Wald statistics) took about 6 hours and 30 GB of memory.
-- `cost_timing.R` measures each component in a single R process without any parallel computation, as elapsed (wall-clock) time from `proc.time()`, and reports the median of three repetitions on independent draws. It was run on the MacBook Pro with no other jobs on the machine. In the distributed setting the machines compute their parts at the same time, so the elapsed time of the test is that of the machine with the most individuals; the row with n = 5,000 corresponds to one of 20 machines that share n = 100,000 individuals.
+`cost_timing.R` measures each component of the test in a single R process without parallel computation, as elapsed (wall-clock) time, and reports the median of three repetitions on independent draws; it should be run with no other jobs on the machine. The times in Table 4 were measured on a MacBook Pro (Apple M1 Pro, 16 GB memory) with R's reference BLAS. In the distributed setting the machines compute their parts at the same time, so the elapsed time of the test is that of the machine with the most individuals; the row with n = 5,000 corresponds to one of 20 machines that share n = 100,000 individuals.
 
 ## Application
 
