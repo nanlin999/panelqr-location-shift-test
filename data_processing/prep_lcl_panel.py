@@ -6,7 +6,7 @@ Households: every day in the window has at least 46 valid half-hours (46 and 50 
 Regressors: hdd (heating degree days, base 15.5C, Heathrow TAVG), weekend, holiday (England and Wales bank holidays),
 tou_high and tou_low = ToU-group indicator times the share of the day's half-hours with a High / Low price signal.
 
-Usage: python -I application/prep_lcl_panel.py lcl_daily.csv.gz weather.csv Tariffs.xlsx out.csv.gz
+Usage: python -I data_processing/prep_lcl_panel.py lcl_daily.csv.gz weather.csv Tariffs.xlsx out.csv.gz
 """
 import sys
 

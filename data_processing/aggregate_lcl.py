@@ -4,7 +4,7 @@ Input : data/raw/lcl/PartitionedLCLData.zip  (read member by member, never fully
 Output: data/derived/lcl_daily.csv.gz with columns
         LCLid, tariff (Std/ToU), date, kwh (daily total), n_hh (number of valid half-hours)
 
-Usage: python -I application/aggregate_lcl.py <path-to-zip> <output-csv.gz>
+Usage: python -I data_processing/aggregate_lcl.py <path-to-zip> <output-csv.gz>
 """
 import sys
 import zipfile
